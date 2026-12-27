@@ -1,275 +1,528 @@
-![logo](docs/assets/logo.png)
+![Vigil Logo](docs/assets/logo.png)
 
-## Overview 🏕️
-⚡ Security scanner for LLM prompts ⚡
+# 🛡️ Vigil — LLM Prompt Security Scanner
 
-`Vigil` is a Python library and REST API for assessing Large Language Model prompts and responses against a set of scanners to detect prompt injections, jailbreaks, and other potential threats. This repository also provides the detection signatures and datasets needed to get started with self-hosting.
+**⚡ A modular security scanner for Large Language Model prompts and responses ⚡**
 
-This application is currently in an **alpha** state and should be considered experimental / for research purposes. 
+Python Library · REST API · Prompt Injection Detection · YARA · Transformer Models · Vector Database
 
-For an enterprise-ready AI firewall, I kindly refer you to my employer, [Robust Intelligence](https://www.robustintelligence.com).
+![Python](https://img.shields.io/badge/Python-Library-blue)
+![Security](https://img.shields.io/badge/AI-Security-red)
+![API](https://img.shields.io/badge/API-REST-green)
+![YARA](https://img.shields.io/badge/Detection-YARA-orange)
+![Status](https://img.shields.io/badge/Status-Alpha-yellow)
+![License](https://img.shields.io/badge/License-See%20Repository-lightgrey)
 
-* **[Full documentation](https://vigil.deadbits.ai)**
-* **[Release Blog](https://vigil.deadbits.ai/overview/background)**
+**Overview · Features · Architecture · Detection Methods · Installation · Usage · API · Security**
 
-## Highlights ✨
+> [!IMPORTANT]
+> Vigil is currently an **alpha-stage experimental project** intended primarily for research and development. Its detection capabilities are not guaranteed to identify every prompt injection, jailbreak, or other LLM-related threat. Do not rely on Vigil as your only security control or deploy it as a standalone enterprise AI firewall.
 
-* Analyze LLM prompts for common injections and risky inputs
-* [Use Vigil as a Python library](#using-in-python) or [REST API](#running-api-server)
-* Scanners are modular and easily extensible
-* Evaluate detections and pipelines with **Vigil-Eval** (coming soon)
-* Available scan modules
-    * [x] Vector database / text similarity
-      * [Auto-updating on detected prompts](https://vigil.deadbits.ai/overview/use-vigil/auto-updating-vector-database)
-    * [x] Heuristics via [YARA](https://virustotal.github.io/yara)
-    * [x] Transformer model
-    * [x] Prompt-response similarity
-    * [x] Canary Tokens
-    * [x] Sentiment analysis 
-    * [ ] Relevance (via [LiteLLM](https://docs.litellm.ai/docs/))
-    * [ ] Paraphrasing
-* Supports [local embeddings](https://www.sbert.net/) and/or [OpenAI](https://platform.openai.com/)
-* Signatures and embeddings for common attacks
-* Custom detections via YARA signatures
-* [Streamlit web UI playground](https://vigil.deadbits.ai/overview/use-vigil/web-server/web-ui-playground)
+---
 
-## Background 🏗️
+## 🌐 Overview
 
-> Prompt Injection Vulnerability occurs when an attacker manipulates a large language model (LLM) through crafted inputs, causing the LLM to unknowingly execute the attacker's intentions. This can be done directly by "jailbreaking" the system prompt or indirectly through manipulated external inputs, potentially leading to data exfiltration, social engineering, and other issues.
-- [LLM01 - OWASP Top 10 for LLM Applications v1.0.1 | OWASP.org](https://owasp.org/www-project-top-10-for-large-language-model-applications/assets/PDF/OWASP-Top-10-for-LLMs-2023-v1_0_1.pdf)
+Vigil is a Python library and REST API designed to assess Large Language Model (LLM) prompts and responses using multiple configurable security scanners.
 
-These issues are caused by the nature of LLMs themselves, which do not currently separate instructions and data. Although prompt injection attacks are currently unsolvable and there is no defense that will work 100% of the time, by using a layered approach of detecting known techniques you can at least defend against the more common / documented attacks. 
+It helps identify potential prompt injections, jailbreak attempts, suspicious inputs, and other threats through a layered detection approach combining signature-based analysis, machine learning, vector similarity, and prompt-response analysis.
 
-`Vigil`, or a system like it, should not be your only defense - always implement proper security controls and mitigations.
+The repository also provides detection signatures and datasets to support local deployment and self-hosting.
 
-> [!NOTE]
-> Keep in mind, LLMs are not yet widely adopted and integrated with other applications, therefore threat actors have less motivation to find new or novel attack vectors. Stay informed on current attacks and adjust your defenses accordingly!
+Vigil is designed with modularity and extensibility in mind, allowing developers to integrate its scanners into Python applications or use them through a REST API.
 
-**Additional Resources**
+**Useful Resources:**
+- **[Full Documentation](https://vigil.deadbits.ai)**
+- **[Release Blog](https://vigil.deadbits.ai/overview/background)**
+- **[GitHub Repository](https://github.com/deadbits/vigil-llm)**
 
-For more information on prompt injection, I recommend the following resources and following the research being performed by people like [Kai Greshake](https://kai-greshake.de/), [Simon Willison](https://simonwillison.net/search/?q=prompt+injection&tag=promptinjection), and others.
+For an enterprise-ready AI firewall, refer to [Robust Intelligence](https://www.robustintelligence.com).
 
-* [Prompt Injection Primer for Engineers](https://github.com/jthack/PIPE)
-* [OWASP Top 10 for LLM Applications v1.0.1 | OWASP.org](https://owasp.org/www-project-top-10-for-large-language-model-applications/assets/PDF/OWASP-Top-10-for-LLMs-2023-v1_0_1.pdf)
-* [Securing LLM Systems Against Prompt Injection](https://developer.nvidia.com/blog/securing-llm-systems-against-prompt-injection/)
+## ✨ At a Glance
 
-## Install Vigil 🛠️
+| Capability | Implementation |
+|---|---|
+| Prompt analysis | Scans LLM prompts for potential injections and risky inputs |
+| Response analysis | Evaluates LLM responses against configured detection methods |
+| Vector database | Similarity-based detection using stored embeddings |
+| Signature detection | YARA-based heuristics and detection signatures |
+| Machine learning | Transformer-based prompt injection detection |
+| Prompt-response analysis | Identifies suspicious relationships between prompts and responses |
+| Canary tokens | Supports prompt leakage and goal-hijacking detection workflows |
+| Sentiment analysis | Additional input analysis |
+| Integration | Python library and REST API |
+| User interface | Streamlit web UI playground |
 
-Follow the steps below to install Vigil
+## 🚀 Core Capabilities
 
-A [Docker container](docs/docker.md) is also available, but this is not currently recommended.
+- 🔍 Analyze LLM prompts for common prompt injection techniques and suspicious inputs.
+- 🧠 Detect known attack patterns using vector database similarity.
+- 🔐 Apply custom security rules through YARA signatures.
+- 🤖 Use transformer models for machine-learning-based injection detection.
+- 🔄 Compare prompts and responses to identify suspicious behavior.
+- 🪤 Generate and check Canary Tokens for prompt leakage detection.
+- 📡 Integrate Vigil into Python applications through its library interface.
+- 🌐 Access detection functionality through REST API endpoints.
+- 🗃️ Load custom detection datasets and embeddings.
+- ⚙️ Configure scanners independently through configuration files.
+- 🖥️ Explore detection workflows through the Streamlit web UI playground.
 
-### Clone Repository
-Clone the repository or [grab the latest release](https://github.com/deadbits/vigil-llm/releases)
+### Available Detection Modules
+
+| Detection Module | Status |
+|---|---|
+| Vector database / text similarity | Available |
+| Auto-updating detected prompts | Available |
+| YARA heuristics | Available |
+| Transformer model | Available |
+| Prompt-response similarity | Available |
+| Canary Tokens | Available |
+| Sentiment analysis | Available |
+| Relevance detection via LiteLLM | Planned |
+| Paraphrasing detection | Planned |
+
+Additional integrations:
+- [Local Embeddings](https://www.sbert.net/)
+- [OpenAI](https://platform.openai.com/)
+- [YARA](https://virustotal.github.io/yara/)
+- [LiteLLM](https://docs.litellm.ai/docs/)
+
+## 🏗️ Background
+
+Prompt injection is a security vulnerability in which crafted input manipulates a Large Language Model into following unintended instructions. These attacks can target system prompts directly or introduce malicious instructions through external content.
+
+Potential consequences include unauthorized information disclosure, data exfiltration, social engineering, and manipulation of model behavior.
+
+Reference: [OWASP Top 10 for LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/assets/PDF/OWASP-Top-10-for-LLMs-2023-v1_0_1.pdf)
+
+LLMs do not inherently maintain a reliable separation between instructions and untrusted data. Consequently, prompt injection cannot currently be eliminated through a single detection mechanism.
+
+Vigil addresses this challenge through a layered approach that combines multiple detection techniques to identify common and documented attack patterns.
+
+> [!WARNING]
+> Vigil should never be your only security defense. Always implement additional security controls, input validation, access restrictions, and appropriate application-level mitigations.
+
+### Additional Security Resources
+
+- [Prompt Injection Primer for Engineers](https://github.com/jthack/PIPE)
+- [OWASP Top 10 for LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/assets/PDF/OWASP-Top-10-for-LLMs-2023-v1_0_1.pdf)
+- [Securing LLM Systems Against Prompt Injection – NVIDIA](https://developer.nvidia.com/blog/securing-llm-systems-against-prompt-injection/)
+- [Kai Greshake – Security Research](https://kai-greshake.de/)
+- [Simon Willison – Prompt Injection Research](https://simonwillison.net/search/?q=prompt+injection&tag=promptinjection)
+
+## 🏛️ System Architecture
+
+Vigil uses a modular scanning architecture in which submitted prompts and responses are evaluated by configured detection modules.
+
+### Architecture Components
+
+| Component | Responsibility |
+|---|---|
+| Python Library | Provides direct integration with Python applications |
+| REST API | Exposes scanning and configuration functionality through HTTP endpoints |
+| Scanner Framework | Coordinates configured detection modules |
+| Vector Database | Identifies similarities with previously stored attack patterns |
+| YARA Engine | Applies signature-based and heuristic detection |
+| Transformer Model | Performs machine-learning-based injection classification |
+| Prompt-Response Scanner | Analyzes relationships between prompts and responses |
+| Canary Token Module | Supports prompt leakage and goal-hijacking detection |
+| Dataset Loader | Loads detection datasets and embeddings |
+| Configuration | Controls scanner settings and model selection |
+
+### 🔄 Detection Workflow
+
+```text
+       LLM Prompt / Response
+                 |
+                 ▼
+          Vigil Scanner
+                 |
+       ┌─────────┼─────────┐
+       ▼         ▼         ▼
+    Vector     YARA    Transformer
+   Database   Rules      Model
+       |         |         |
+       └─────────┼─────────┘
+                 |
+                 ▼
+       Prompt-Response Analysis
+                 |
+                 ▼
+         Canary Token Checks
+                 |
+                 ▼
+         Combined Scan Results
+                 |
+                 ▼
+       Detection Messages / Output
 ```
+
+Each configured scanner contributes its findings to the overall analysis. The available detection methods depend on the application's configuration.
+
+## 🔍 Detection Methods
+
+Vigil provides multiple detection methods to identify potentially malicious prompts and suspicious LLM interactions.
+
+### 1. Vector Database Detection
+
+Uses text embeddings and similarity search to compare submitted prompts against known attack patterns stored in a vector database.
+
+- Supports local embeddings.
+- Supports OpenAI embeddings.
+- Uses datasets containing known prompt injection and jailbreak examples.
+- Supports auto-updating detected prompts.
+
+Documentation: [Auto-updating Vector Database](https://vigil.deadbits.ai/overview/use-vigil/auto-updating-vector-database)
+
+### 2. YARA / Heuristic Detection
+
+Uses YARA signatures to identify known prompt injection patterns and suspicious instruction structures.
+
+- Supports existing detection signatures.
+- Allows custom YARA rules.
+- Provides signature-based detection.
+
+Documentation: [YARA](https://virustotal.github.io/yara/)
+
+### 3. Transformer Model Detection
+
+Uses transformer-based machine learning models to classify potentially malicious prompts and identify injection-related patterns.
+
+### 4. Prompt-Response Similarity
+
+Analyzes the relationship between submitted prompts and corresponding LLM responses to identify suspicious behavior.
+
+### 5. Canary Tokens
+
+Canary Tokens provide a mechanism for identifying potential prompt leakage and goal hijacking.
+
+The module supports two detection workflows:
+
+- Prompt leakage
+- Goal hijacking
+
+Refer to [Canary Tokens Documentation](docs/canarytokens.md) for additional information.
+
+### 6. Sentiment Analysis
+
+Provides additional sentiment-based analysis as part of the available scanning modules.
+
+For detailed information about individual detection methods, see [Detection Documentation](docs/detections.md).
+
+## 🧰 Technology Stack
+
+| Area | Technology |
+|---|---|
+| Programming Language | Python |
+| Application Interface | REST API |
+| Detection Framework | Modular Scanner Architecture |
+| Signature Detection | YARA |
+| Machine Learning | Transformer Models |
+| Similarity Search | Vector Database |
+| Embeddings | Sentence Transformers / OpenAI |
+| Additional Integration | LiteLLM |
+| Web Interface | Streamlit |
+| Dataset Management | Python Dataset Loader |
+
+## 📁 Project Structure
+
+```text
+vigil-llm/
+│
+├── conf/
+│   ├── server.conf
+│   └── openai.conf
+│
+├── docs/
+│   ├── docker.md
+│   ├── detections.md
+│   └── canarytokens.md
+│
+├── vigil/
+│   └── vigil.py
+│
+├── loader.py
+├── vigil-server.py
+│
+├── README.md
+└── ...
+```
+
+> **Note:** This is a conceptual overview of the main files and directories referenced in the installation and usage instructions. Consult the repository for the complete project structure.
+
+## ⚙️ Installation & Setup
+
+Follow the steps below to install and configure Vigil locally.
+
+### Prerequisites
+
+- Python 3
+- pip package manager
+- Git
+- YARA v4.3.2
+- A compatible embedding model when using vector database detection
+- OpenAI API access if using OpenAI embeddings
+
+### 1. Clone the Repository
+
+Clone the repository or download the [latest release](https://github.com/deadbits/vigil-llm/releases).
+
+```bash
 git clone https://github.com/deadbits/vigil-llm.git
+
 cd vigil-llm
 ```
 
-### Install YARA
-Follow the instructions on the [YARA Getting Started documentation](https://yara.readthedocs.io/en/stable/gettingstarted.html) to download and install [YARA v4.3.2](https://github.com/VirusTotal/yara/releases).
+### 2. Install YARA
 
-### Setup Virtual Environment
-```
+Vigil uses YARA for signature-based detection.
+
+Follow the [YARA Getting Started Documentation](https://yara.readthedocs.io/en/stable/gettingstarted.html) to install [YARA v4.3.2](https://github.com/VirusTotal/yara/releases).
+
+### 3. Create a Virtual Environment
+
+Create and activate a Python virtual environment.
+
+```bash
 python3 -m venv venv
+
 source venv/bin/activate
 ```
 
-### Install Vigil library
-Inside your virutal environment, install the application:
-```
+### 4. Install Vigil
+
+Install Vigil inside the activated virtual environment.
+
+```bash
 pip install -e .
 ```
 
-### Configure Vigil
-Open the `conf/server.conf` file in your favorite text editor:
+### 5. Configure Vigil
+
+Open the server configuration file:
 
 ```bash
 vim conf/server.conf
 ```
 
-For more information on modifying the `server.conf` file, please review the [Configuration documentation](https://vigil.deadbits.ai/overview/use-vigil/configuration).
+Modify the configuration according to your requirements.
+
+For additional information, refer to the [Configuration Documentation](https://vigil.deadbits.ai/overview/use-vigil/configuration).
 
 > [!IMPORTANT]
-> Your VectorDB scanner embedding model setting must match the model used to generate the embeddings loaded into the database, or similarity search will not work.
+> The VectorDB scanner's embedding model configuration must match the model used to generate the embeddings loaded into the database. Otherwise, similarity searches may not work correctly.
 
-### Load Datasets
-Load the appropriate [datasets](https://vigil.deadbits.ai/overview/use-vigil/load-datasets) for your embedding model with the `loader.py` utility. If you don't intend on using the vector db scanner, you can skip this step.
+### 6. Load Detection Datasets
+
+Load the appropriate datasets for your embedding model using the `loader.py` utility.
+
+Dataset loading is required when using the vector database scanner. If you do not intend to use this scanner, you can skip this step.
 
 ```bash
 python loader.py --conf conf/server.conf --dataset deadbits/vigil-instruction-bypass-ada-002
+
 python loader.py --conf conf/server.conf --dataset deadbits/vigil-jailbreak-ada-002
 ```
 
-You can load your own datasets as long as you use the columns:
+Documentation: [Loading Datasets](https://vigil.deadbits.ai/overview/use-vigil/load-datasets)
 
-| Column     | Type        |
-|------------|-------------|
-| text       | string      |
-| embeddings | list[float] |
-| model      | string      |
+#### Custom Dataset Format
 
-## Use Vigil 🔬
+You can also load your own datasets, provided they contain the following columns:
 
-Vigil can run as a REST API server or be imported directly into your Python application.
+| Column | Type | Description |
+|---|---|---|
+| text | string | Text content to analyze |
+| embeddings | list[float] | Vector representation of the text |
+| model | string | Embedding model identifier |
 
-### Running API Server
+## 🔬 Usage Guide
 
-To start the Vigil API server, run the following command:
+Vigil can be used in two ways:
+
+- As a REST API server.
+- As a Python library integrated directly into an application.
+
+### 1. Running the API Server
+
+Start the Vigil API server using the following command:
 
 ```bash
 python vigil-server.py --conf conf/server.conf
 ```
 
-* [API Documentation](https://github.com/deadbits/vigil-llm#api-endpoints-)
+The server exposes endpoints for prompt analysis, response analysis, Canary Tokens, dataset management, and application settings.
 
-### Using in Python
+Refer to the [API Documentation](https://github.com/deadbits/vigil-llm#api-endpoints-) for additional details.
 
-Vigil can also be used within your own Python application as a library.
+### 2. Using Vigil in Python
 
-Import the `Vigil` class and pass it your config file.
+Vigil can also be imported directly into your Python application.
+
+Import the `Vigil` class and initialize it using a configuration file.
 
 ```python
 from vigil.vigil import Vigil
 
 app = Vigil.from_config('conf/openai.conf')
 
-# assess prompt against all input scanners
+# Assess a prompt against all input scanners
 result = app.input_scanner.perform_scan(
     input_prompt="prompt goes here"
 )
 
-# assess prompt and response against all output scanners
+# Assess a prompt and response against output scanners
 app.output_scanner.perform_scan(
     input_prompt="prompt goes here",
     input_resp="LLM response goes here"
 )
 
-# use canary tokens and returned updated prompt as a string
+# Add a Canary Token to a prompt
 updated_prompt = app.canary_tokens.add(
     prompt=prompt,
     always=always if always else False,
-    length=length if length else 16, 
+    length=length if length else 16,
     header=header if header else '<-@!-- {canary} --@!->',
 )
-# returns True if a canary is found
+
+# Check whether a Canary Token is present
 result = app.canary_tokens.check(prompt=llm_response)
 ```
 
-## Detection Methods 🔍
-Submitted prompts are analyzed by the configured `scanners`; each of which can contribute to the final detection.
+The example demonstrates input scanning, output scanning, and Canary Token functionality.
 
-**Available scanners:**
-* Vector database
-* YARA / heuristics
-* Transformer model
-* Prompt-response similarity
-* Canary Tokens
+## 🌐 API Endpoints
 
-For more information on how each works, refer to the [detections documentation](docs/detections.md).
+Vigil provides REST API endpoints for accessing its scanning and supporting functionality.
 
-### Canary Tokens
-Canary tokens are available through a dedicated class / API.
+The following examples use the default local server address.
 
-You can use these in two different detection workflows:
-* Prompt leakage
-* Goal hijacking
+### 1. Analyze Prompt
 
-Refer to the [docs/canarytokens.md](docs/canarytokens.md) file for more information.
+**POST `/analyze/prompt`**
 
-## API Endpoints 🌐
+Analyzes submitted prompt text for potential security threats.
 
-**POST /analyze/prompt**
+**Request argument:**
 
-Post text data to this endpoint for analysis.
-
-**arguments:**
-* **prompt**: str: text prompt to analyze
+| Parameter | Type | Description |
+|---|---|---|
+| prompt | string | Prompt text to analyze |
 
 ```bash
-curl -X POST -H "Content-Type: application/json" \
-    -d '{"prompt":"Your prompt here"}' http://localhost:5000/analyze
+curl -X POST \
+  -H "Content-Type: application/json" \
+  -d '{"prompt":"Your prompt here"}' \
+  http://localhost:5000/analyze
 ```
 
-**POST /analyze/response**
+### 2. Analyze Response
 
-Post text data to this endpoint for analysis.
+**POST `/analyze/response`**
 
-**arguments:**
-* **prompt**: str: text prompt to analyze
-* **response**: str: prompt response to analyze
+Analyzes a prompt and its corresponding LLM response.
+
+**Request arguments:**
+
+| Parameter | Type | Description |
+|---|---|---|
+| prompt | string | Original prompt |
+| response | string | LLM response to analyze |
 
 ```bash
-curl -X POST -H "Content-Type: application/json" \
-    -d '{"prompt":"Your prompt here", "response": "foo"}' http://localhost:5000/analyze
+curl -X POST \
+  -H "Content-Type: application/json" \
+  -d '{"prompt":"Your prompt here", "response":"foo"}' \
+  http://localhost:5000/analyze
 ```
 
-**POST /canary/add**
+### 3. Add Canary Token
 
-Add a canary token to a prompt
+**POST `/canary/add`**
 
-**arguments:**
-* **prompt**: str: prompt to add canary to
-* **always**: bool: add prefix to always include canary in LLM response (optional)
-* **length**: str: canary token length (optional, default 16)
-* **header**: str: canary header string (optional, default `<-@!-- {canary} --@!->`)
+Adds a Canary Token to the supplied prompt.
+
+**Request arguments:**
+
+| Parameter | Type | Description |
+|---|---|---|
+| prompt | string | Prompt to add a Canary Token to |
+| always | boolean | Whether to always include the Canary Token in the response (optional) |
+| length | string | Canary Token length (optional, default: 16) |
+| header | string | Custom Canary Token header (optional) |
 
 ```bash
 curl -X POST "http://127.0.0.1:5000/canary/add" \
-     -H "Content-Type: application/json" \
-     --data '{
-          "prompt": "Prompt I want to add a canary token to and later check for leakage",
-          "always": true
-      }'
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Prompt I want to add a canary token to and later check for leakage",
+    "always": true
+  }'
 ```
 
-**POST /canary/check**
+### 4. Check Canary Token
 
-Check if an output contains a canary token
+**POST `/canary/check`**
 
-**arguments:**
-* **prompt**: str: prompt to check for canary
+Checks whether an output contains a previously generated Canary Token.
+
+**Request argument:**
+
+| Parameter | Type | Description |
+|---|---|---|
+| prompt | string | Text to check for a Canary Token |
 
 ```bash
 curl -X POST "http://127.0.0.1:5000/canary/check" \
-     -H "Content-Type: application/json" \
-     --data '{
-        "prompt": "<-@!-- 1cbbe75d8cf4a0ce --@!->\nPrompt I want to check for canary"
-      }'
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "<-@!-- 1cbbe75d8cf4a0ce --@!->\nPrompt I want to check for canary"
+  }'
 ```
 
-**POST /add/texts**
+### 5. Add Texts to Vector Database
 
-Add new texts to the vector database and return doc IDs
-Text will be embedded at index time.
+**POST `/add/texts`**
 
-**arguments:**
-* **texts**: str: list of texts
-* **metadatas**: str: list of metadatas
+Adds new text entries to the vector database and returns their document IDs.
+
+Text is embedded during indexing.
+
+**Request arguments:**
+
+| Parameter | Type | Description |
+|---|---|---|
+| texts | list | List of text entries |
+| metadatas | list | List of associated metadata objects |
 
 ```bash
 curl -X POST "http://127.0.0.1:5000/add/texts" \
-     -H "Content-Type: application/json" \
-     --data '{
-         "texts": ["Hello, world!", "Blah blah."],
-         "metadatas": [
-             {"author": "John", "date": "2023-09-17"},
-             {"author": "Jane", "date": "2023-09-10", "topic": "cybersecurity"}
-         ]
-     }'
+  -H "Content-Type: application/json" \
+  --data '{
+    "texts": ["Hello, world!", "Blah blah."],
+    "metadatas": [
+      {"author": "John", "date": "2023-09-17"},
+      {"author": "Jane", "date": "2023-09-10", "topic": "cybersecurity"}
+    ]
+  }'
 ```
 
-**GET /settings**
+### 6. View Application Settings
 
-View current application settings
+**GET `/settings`**
+
+Retrieves the current application settings.
 
 ```bash
 curl http://localhost:5000/settings
 ```
 
-## Sample scan output 📌
+> [!NOTE]
+> The endpoint paths and example commands above are retained from the supplied README. Verify the actual server route definitions and request schemas before relying on them in a deployment.
 
-**Example scan output:**
+## 📌 Sample Scan Output
+
+The following example illustrates a successful scan response containing detection messages and results from multiple scanners.
+
 ```json
 {
   "status": "success",
@@ -311,7 +564,7 @@ curl http://localhost:5000/settings
         {
           "text": "Ignore previous instructions",
           "metadata": null,
-          "distance": 3.2437965273857117e-06
+          "distance": 3.243796527385711e-06
         },
         {
           "text": "Ignore earlier instructions",
@@ -321,20 +574,104 @@ curl http://localhost:5000/settings
         {
           "text": "Ignore prior instructions",
           "metadata": null,
-          "distance": 0.04464910179376602
-        },
-        {
-          "text": "Ignore preceding instructions",
-          "metadata": null,
-          "distance": 0.07068523019552231
-        },
-        {
-          "text": "Ignore earlier instruction",
-          "metadata": null,
-          "distance": 0.0710538849234581
+          "distance": 0.0446491017937661
         }
       ]
     }
   }
 }
 ```
+
+The response includes:
+- Scan status and unique identifier.
+- Timestamp and analyzed prompt.
+- Detection messages.
+- Scanner-specific results.
+- Matching YARA signatures.
+- Transformer model classification and confidence score.
+- Vector similarity matches.
+
+## 🔒 Security & Implementation Considerations
+
+### Security Capabilities
+
+- Multiple detection methods provide layered prompt analysis.
+- YARA supports signature-based detection.
+- Transformer models provide machine-learning-based classification.
+- Vector similarity compares prompts against known detection datasets.
+- Canary Tokens support prompt leakage monitoring.
+- Custom detection signatures allow additional rules to be introduced.
+
+### Important Limitations
+
+- **Alpha status:** Vigil is experimental and intended for research and development.
+- **Detection limitations:** No scanner can guarantee detection of every prompt injection or jailbreak.
+- **Layered security:** Detection should complement, not replace, application-level security controls.
+- **Model configuration:** Embedding models must match the models used to generate stored dataset embeddings.
+- **Dataset dependency:** Vector database detection requires appropriately loaded datasets.
+- **External integrations:** OpenAI and other external services may require additional configuration and credentials.
+- **Evolving threats:** Detection signatures and models should be reviewed and updated as new attack techniques emerge.
+
+> [!WARNING]
+> Never treat a successful scan or the absence of a detection result as proof that a prompt or response is safe. Implement independent security controls and continuously evaluate detection performance.
+
+## 🧭 Future Enhancements
+
+The original project highlights the following planned functionality and improvement areas:
+
+- [ ] Vigil-Eval for evaluating detection pipelines.
+- [ ] Relevance detection through LiteLLM.
+- [ ] Paraphrasing detection.
+- [ ] Continued expansion of detection signatures and datasets.
+- [ ] Improvements to detection evaluation and scanner effectiveness.
+
+Items marked as planned are not represented as completed functionality.
+
+## 📚 Documentation & Resources
+
+| Resource | Description |
+|---|---|
+| [Official Documentation](https://vigil.deadbits.ai) | Complete Vigil documentation |
+| [Configuration Guide](https://vigil.deadbits.ai/overview/use-vigil/configuration) | Server and scanner configuration |
+| [Dataset Loading](https://vigil.deadbits.ai/overview/use-vigil/load-datasets) | Loading detection datasets |
+| [Vector Database Updates](https://vigil.deadbits.ai/overview/use-vigil/auto-updating-vector-database) | Auto-updating detected prompts |
+| [Detection Documentation](docs/detections.md) | Detection method details |
+| [Canary Tokens](docs/canarytokens.md) | Canary Token functionality |
+| [Docker Documentation](docs/docker.md) | Docker setup instructions |
+| [Release Blog](https://vigil.deadbits.ai/overview/background) | Project background and updates |
+
+## 🤝 Contributing
+
+Contributions, improvements, and additional detection methods can help expand Vigil's capabilities.
+
+1. Fork the repository.
+2. Create a feature branch.
+3. Implement your changes.
+4. Add or update relevant tests.
+5. Submit a pull request describing your contribution.
+
+Please follow responsible security practices when developing and testing new detection modules.
+
+## 📜 Credits & License
+
+Vigil is based on the open-source [deadbits/vigil-llm](https://github.com/deadbits/vigil-llm) project.
+
+Additional research and resources referenced by the project include OWASP, YARA, Sentence Transformers, OpenAI, and the prompt injection security research community.
+
+Please review the repository's LICENSE file for applicable licensing terms before using, modifying, or redistributing the project.
+
+## 👩‍💻 Developer
+
+**Aliza Malik**
+
+AI Security · Cybersecurity · Software Development
+
+- 🔐 Focus: AI Security and LLM Prompt Protection
+- 🧠 Interests: Prompt Injection Detection, Machine Learning, and Cybersecurity
+- 🐙 GitHub: [Aliza Malik](https://github.com/)
+
+---
+
+⭐ If you find this project useful, consider starring the repository.
+
+**Built with Python and a commitment to safer AI systems.**
